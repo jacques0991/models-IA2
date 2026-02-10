@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fashion Classifier Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; }
+        .result { margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 5px; }
+        img { max-width: 200px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>🎨 Fashion Classifier Test</h1>
+    <p>Précision du modèle: <strong>89.94%</strong></p>
+    
+    <form id="uploadForm">
+        <input type="file" id="imageInput" accept="image/*">
+        <button type="submit">Analyser l'image</button>
+    </form>
+    
+    <div id="result" class="result" style="display:none;">
+        <h3>Résultat:</h3>
+        <p><strong>Classe:</strong> <span id="classResult"></span></p>
+        <p><strong>Confiance:</strong> <span id="confidenceResult"></span></p>
+        <img id="preview" src="">
+    </div>
+    
+    <div id="sampleImages">
+        <h3>Images de test:</h3>
+        <button onclick="testImage('shirt')">👕 T-shirt</button>
+        <button onclick="testImage('trouser')">👖 Pantalon</button>
+        <button onclick="testImage('shoe')">👟 Chaussure</button>
+    </div>
+    
+    <script>
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('imageInput');
+            if (!fileInput.files[0]) return alert('Choisissez une image');
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            try {
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                document.getElementById('classResult').textContent = result.class;
+                document.getElementById('confidenceResult').textContent = (result.confidence * 100).toFixed(2) + '%';
+                document.getElementById('preview').src = URL.createObjectURL(fileInput.files[0]);
+                document.getElementById('result').style.display = 'block';
+            } catch (error) {
+                alert('Erreur: ' + error);
+            }
+        };
+        
+        function testImage(type) {
+            // Crée une image test selon le type
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 28;
+            canvas.height = 28;
+            
+            // Différents motifs selon le type
+            if (type === 'shirt') {
+                ctx.fillStyle = '#333'; // T-shirt sombre
+                ctx.fillRect(5, 5, 18, 18);
+            } else if (type === 'trouser') {
+                ctx.fillStyle = '#666'; // Pantalon
+                ctx.fillRect(8, 3, 12, 22);
+            } else if (type === 'shoe') {
+                ctx.fillStyle = '#999'; // Chaussure
+                ctx.fillRect(10, 15, 15, 8);
+            }
+            
+            canvas.toBlob(function(blob) {
+                const file = new File([blob], 'test.png', { type: 'image/png' });
+                document.getElementById('imageInput').files = [file];
+                document.getElementById('uploadForm').dispatchEvent(new Event('submit'));
+            });
+        }
+    </script>
+</body>
+</html>

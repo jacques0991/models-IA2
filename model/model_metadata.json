@@ -1,0 +1,21 @@
+{
+  "accuracy": 0.899399995803833,
+  "loss": 0.2821407616138458,
+  "input_shape": [
+    28,
+    28,
+    1
+  ],
+  "classes": [
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot"
+  ]
+}
